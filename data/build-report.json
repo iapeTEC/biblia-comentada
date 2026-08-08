@@ -1,0 +1,29 @@
+{
+  "warnings": [],
+  "books": {
+    "mateus": {
+      "chapters": 28,
+      "commentedVerses": 933,
+      "commentEntries": 934,
+      "extraSections": 33
+    },
+    "marcos": {
+      "chapters": 16,
+      "commentedVerses": 422,
+      "commentEntries": 422,
+      "extraSections": 17
+    },
+    "lucas": {
+      "chapters": 24,
+      "commentedVerses": 853,
+      "commentEntries": 854,
+      "extraSections": 26
+    },
+    "joao": {
+      "chapters": 21,
+      "commentedVerses": 847,
+      "commentEntries": 847,
+      "extraSections": 21
+    }
+  }
+}

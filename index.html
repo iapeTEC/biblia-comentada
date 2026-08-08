@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Leia os Evangelhos com comentários versículo por versículo.">
+    <meta name="theme-color" content="#f7f7f4" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)">
+    <title>Bíblia Comentada · Evangelhos</title>
+    <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="stylesheet" href="src/styles.css">
+    <script>
+      (() => {
+        const saved = localStorage.getItem("biblia-theme");
+        const dark = saved ? saved === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        document.documentElement.dataset.theme = dark ? "dark" : "light";
+      })();
+    </script>
+    <script src="src/app.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#reader">Pular para a leitura</a>
+
+    <header class="site-header">
+      <a class="brand" href="#mateus/1" aria-label="Bíblia Comentada, início">
+        <svg aria-hidden="true" viewBox="0 0 32 32">
+          <path d="M5 5.5A3.5 3.5 0 0 1 8.5 2H16v25H8.5A3.5 3.5 0 0 0 5 30.5zM27 5.5A3.5 3.5 0 0 0 23.5 2H16v25h7.5a3.5 3.5 0 0 1 3.5 3.5z"/>
+        </svg>
+        <span>
+          <strong>Bíblia Comentada</strong>
+          <small>Evangelhos</small>
+        </span>
+      </a>
+
+      <div class="header-actions">
+        <button class="icon-button" id="aboutButton" type="button" aria-label="Sobre as fontes" title="Sobre as fontes">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 10.5v6M12 7.5h.01"/></svg>
+        </button>
+        <button class="icon-button" id="themeButton" type="button" aria-label="Ativar tema escuro" title="Alternar tema">
+          <svg class="sun-icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.65 17.65l1.42 1.42M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/></svg>
+          <svg class="moon-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M20.5 15.5A9 9 0 0 1 8.5 3.5a9 9 0 1 0 12 12Z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <nav class="reference-bar" aria-label="Escolher passagem">
+      <form class="reference-picker" id="referencePicker">
+        <label>
+          <span>Livro</span>
+          <select id="bookSelect" name="livro" aria-label="Livro"></select>
+        </label>
+        <span class="picker-divider" aria-hidden="true">/</span>
+        <label>
+          <span>Capítulo</span>
+          <select id="chapterSelect" name="capitulo" aria-label="Capítulo"></select>
+        </label>
+        <span class="picker-divider" aria-hidden="true">:</span>
+        <label>
+          <span>Versículo</span>
+          <select id="verseSelect" name="versiculo" aria-label="Versículo"></select>
+        </label>
+      </form>
+      <p class="picker-status" id="pickerStatus" aria-live="polite">Carregando…</p>
+    </nav>
+
+    <main id="reader" tabindex="-1">
+      <section class="chapter-hero" id="chapterHero" aria-labelledby="chapterTitle">
+        <div class="hero-copy">
+          <p class="eyebrow" id="chapterEyebrow">Evangelho</p>
+          <h1 id="chapterTitle"><span class="loading-line title-line"></span></h1>
+          <p class="chapter-summary" id="chapterSummary"><span class="loading-line"></span><span class="loading-line short"></span></p>
+        </div>
+        <button class="text-button" id="introductionButton" type="button" hidden>
+          Introdução do livro
+          <svg aria-hidden="true" viewBox="0 0 20 20"><path d="m7 4 6 6-6 6"/></svg>
+        </button>
+      </section>
+
+      <div class="reader-notice" id="readerNotice" hidden></div>
+      <section class="verses" id="verses" aria-label="Versículos">
+        <div class="verse-skeleton"><span></span><p></p><p></p></div>
+        <div class="verse-skeleton"><span></span><p></p><p></p></div>
+        <div class="verse-skeleton"><span></span><p></p></div>
+      </section>
+
+      <section class="chapter-extras" id="chapterExtras" hidden>
+        <p class="eyebrow">Material complementar</p>
+        <h2>Notas do capítulo</h2>
+        <div id="extraSections"></div>
+      </section>
+
+      <nav class="chapter-navigation" aria-label="Capítulos anterior e seguinte">
+        <button class="chapter-nav-button previous" id="previousChapter" type="button" disabled>
+          <svg aria-hidden="true" viewBox="0 0 20 20"><path d="m13 4-6 6 6 6"/></svg>
+          <span><small>Anterior</small><strong>—</strong></span>
+        </button>
+        <button class="chapter-nav-button next" id="nextChapter" type="button" disabled>
+          <span><small>Seguinte</small><strong>—</strong></span>
+          <svg aria-hidden="true" viewBox="0 0 20 20"><path d="m7 4 6 6-6 6"/></svg>
+        </button>
+      </nav>
+    </main>
+
+    <footer>
+      <span>Bíblia Livre · Comentário Bíblico Adventista, vol. 5</span>
+      <button id="footerAboutButton" type="button">Fontes e créditos</button>
+    </footer>
+
+    <dialog class="content-dialog" id="introductionDialog" aria-labelledby="introductionTitle">
+      <div class="dialog-frame">
+        <div class="dialog-header">
+          <div>
+            <p class="eyebrow">Contexto do livro</p>
+            <h2 id="introductionTitle">Introdução</h2>
+          </div>
+          <button class="icon-button dialog-close" type="button" aria-label="Fechar introdução">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg>
+          </button>
+        </div>
+        <div class="dialog-content prose" id="introductionContent"></div>
+      </div>
+    </dialog>
+
+    <dialog class="content-dialog about-dialog" id="aboutDialog" aria-labelledby="aboutTitle">
+      <div class="dialog-frame">
+        <div class="dialog-header">
+          <div>
+            <p class="eyebrow">Sobre esta edição</p>
+            <h2 id="aboutTitle">Fontes e créditos</h2>
+          </div>
+          <button class="icon-button dialog-close" type="button" aria-label="Fechar">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg>
+          </button>
+        </div>
+        <div class="dialog-content prose">
+          <p>O texto dos versículos é da <strong>Bíblia Livre</strong>, uma tradução em português disponibilizada em domínio público.</p>
+          <p>Os comentários foram extraídos do arquivo local <strong>Seventh-day Adventist Bible Commentary, volume 5</strong>. O texto original do comentário está em inglês; a estrutura de parágrafos, os destaques e as ilustrações foram preservados.</p>
+          <p>A navegação e os rótulos do aplicativo estão em português. Esta primeira parte cobre Mateus, Marcos, Lucas e João.</p>
+        </div>
+      </div>
+    </dialog>
+
+    <template id="verseTemplate">
+      <article class="verse">
+        <a class="verse-number" aria-label="Link para o versículo"></a>
+        <div class="verse-main">
+          <p class="verse-text"></p>
+          <details class="commentary">
+            <summary>
+              <span class="commentary-label">
+                <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M3.5 4.5h13v9h-8l-4 3v-3h-1z"/></svg>
+                <span>Comentário</span>
+              </span>
+              <span class="commentary-meta"></span>
+              <svg class="chevron" aria-hidden="true" viewBox="0 0 20 20"><path d="m5 7.5 5 5 5-5"/></svg>
+            </summary>
+            <div class="commentary-content"></div>
+          </details>
+        </div>
+      </article>
+    </template>
+  </body>
+</html>
