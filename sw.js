@@ -1,10 +1,12 @@
-const CACHE_NAME = "biblia-comentada-v1";
+const CACHE_NAME = "biblia-comentada-v2";
 const APP_SHELL = [
   "./",
   "./index.html",
   "./src/styles.css",
   "./src/app.js",
   "./data/catalog.json",
+  "./data/genesis/1.json",
+  "./data/genesis/introducao.json",
   "./assets/icon.svg",
   "./manifest.webmanifest",
 ];

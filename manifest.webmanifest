@@ -1,9 +1,9 @@
 {
-  "name": "Bíblia Comentada · Evangelhos",
+  "name": "Bíblia Comentada",
   "short_name": "Bíblia Comentada",
-  "description": "Os Evangelhos com comentários versículo por versículo.",
+  "description": "A Bíblia completa com comentários em português e inglês, versículo por versículo.",
   "lang": "pt-BR",
-  "start_url": "./#mateus/1",
+  "start_url": "./#genesis/1",
   "display": "standalone",
   "background_color": "#f7f7f4",
   "theme_color": "#f7f7f4",

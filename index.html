@@ -3,10 +3,10 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Leia os Evangelhos com comentários versículo por versículo.">
+    <meta name="description" content="Leia toda a Bíblia com comentários em português e inglês, versículo por versículo.">
     <meta name="theme-color" content="#f7f7f4" media="(prefers-color-scheme: light)">
     <meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)">
-    <title>Bíblia Comentada · Evangelhos</title>
+    <title>Bíblia Comentada</title>
     <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
     <link rel="manifest" href="manifest.webmanifest">
     <link rel="stylesheet" href="src/styles.css">
@@ -23,19 +23,24 @@
     <a class="skip-link" href="#reader">Pular para a leitura</a>
 
     <header class="site-header">
-      <a class="brand" href="#mateus/1" aria-label="Bíblia Comentada, início">
+      <a class="brand" href="#genesis/1" aria-label="Bíblia Comentada, início">
         <svg aria-hidden="true" viewBox="0 0 32 32">
           <path d="M5 5.5A3.5 3.5 0 0 1 8.5 2H16v25H8.5A3.5 3.5 0 0 0 5 30.5zM27 5.5A3.5 3.5 0 0 0 23.5 2H16v25h7.5a3.5 3.5 0 0 1 3.5 3.5z"/>
         </svg>
         <span>
           <strong>Bíblia Comentada</strong>
-          <small>Evangelhos</small>
+          <small>Gênesis a Apocalipse</small>
         </span>
       </a>
 
       <div class="header-actions">
         <button class="icon-button" id="aboutButton" type="button" aria-label="Sobre as fontes" title="Sobre as fontes">
           <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 10.5v6M12 7.5h.01"/></svg>
+        </button>
+        <button class="language-button" id="languageButton" type="button" aria-label="Mudar comentário para inglês" title="Alternar idioma do comentário">
+          <span data-language="pt">PT</span>
+          <span aria-hidden="true">/</span>
+          <span data-language="en">EN</span>
         </button>
         <button class="icon-button" id="themeButton" type="button" aria-label="Ativar tema escuro" title="Alternar tema">
           <svg class="sun-icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.65 17.65l1.42 1.42M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/></svg>
@@ -67,7 +72,7 @@
     <main id="reader" tabindex="-1">
       <section class="chapter-hero" id="chapterHero" aria-labelledby="chapterTitle">
         <div class="hero-copy">
-          <p class="eyebrow" id="chapterEyebrow">Evangelho</p>
+          <p class="eyebrow" id="chapterEyebrow">Bíblia Livre</p>
           <h1 id="chapterTitle"><span class="loading-line title-line"></span></h1>
           <p class="chapter-summary" id="chapterSummary"><span class="loading-line"></span><span class="loading-line short"></span></p>
         </div>
@@ -103,7 +108,7 @@
     </main>
 
     <footer>
-      <span>Bíblia Livre · Comentário Bíblico Adventista, vol. 5</span>
+      <span>Bíblia Livre · Comentários de Gênesis a Apocalipse</span>
       <button id="footerAboutButton" type="button">Fontes e créditos</button>
     </footer>
 
@@ -135,8 +140,8 @@
         </div>
         <div class="dialog-content prose">
           <p>O texto dos versículos é da <strong>Bíblia Livre</strong>, uma tradução em português disponibilizada em domínio público.</p>
-          <p>Os comentários foram extraídos do arquivo local <strong>Seventh-day Adventist Bible Commentary, volume 5</strong>. O texto original do comentário está em inglês; a estrutura de parágrafos, os destaques e as ilustrações foram preservados.</p>
-          <p>A navegação e os rótulos do aplicativo estão em português. Esta primeira parte cobre Mateus, Marcos, Lucas e João.</p>
+          <p>Os comentários cobrem os 66 livros, de Gênesis a Apocalipse. O texto original em inglês foi preservado e pode ser alternado com a tradução para português no topo da tela.</p>
+          <p>A estrutura de parágrafos, os destaques e as ilustrações foram preservados sempre que a extração permitiu.</p>
         </div>
       </div>
     </dialog>

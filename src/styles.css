@@ -142,7 +142,35 @@ button {
 
 .header-actions {
   display: flex;
+  align-items: center;
   gap: 4px;
+}
+
+.language-button {
+  display: inline-flex;
+  height: 38px;
+  align-items: center;
+  gap: 5px;
+  padding: 0 11px;
+  cursor: pointer;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-soft);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .08em;
+}
+
+.language-button:hover {
+  background: var(--surface-soft);
+}
+
+.language-button .is-active {
+  color: var(--text);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
 }
 
 .icon-button {
@@ -491,6 +519,20 @@ main {
   margin: 28px 0 8px;
 }
 
+.intro-gallery {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px 18px;
+  margin-top: 42px;
+  padding-top: 28px;
+  border-top: 1px solid var(--line);
+}
+
+.intro-gallery .intro-figure {
+  align-self: start;
+  margin: 0;
+}
+
 .comment-figure img,
 .intro-figure img {
   display: block;
@@ -773,6 +815,20 @@ footer button {
     display: none;
   }
 
+  .header-actions {
+    gap: 0;
+  }
+
+  .language-button {
+    height: 34px;
+    padding-inline: 9px;
+  }
+
+  .icon-button {
+    width: 40px;
+    height: 40px;
+  }
+
   .reference-bar {
     justify-content: flex-start;
     padding: 10px 16px;
@@ -850,6 +906,10 @@ footer button {
   footer {
     align-items: flex-start;
     flex-direction: column;
+  }
+
+  .intro-gallery {
+    grid-template-columns: 1fr;
   }
 }
 

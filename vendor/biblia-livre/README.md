@@ -1,5 +1,5 @@
 # Texto bíblico
 
-Os arquivos `MAT.json`, `MRK.json`, `LUK.json` e `JHN.json` são da **Bíblia Livre**, disponibilizada em domínio público no repositório [damarals/biblias](https://github.com/damarals/biblias), no diretório `data/canonical/BLIVRE`.
+Os 66 arquivos JSON desta pasta são da **Bíblia Livre**, disponibilizada em domínio público no repositório [damarals/biblias](https://github.com/damarals/biblias), no diretório `data/canonical/BLIVRE`.
 
-Eles foram mantidos aqui para que a geração do site seja reprodutível e não dependa de uma API ou de conexão com a internet.
+Eles foram mantidos no projeto para que a geração do site seja reprodutível e não dependa de uma API ou de conexão com a internet.

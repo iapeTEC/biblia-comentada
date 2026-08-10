@@ -22,6 +22,7 @@
     aboutDialog: document.querySelector("#aboutDialog"),
     aboutButton: document.querySelector("#aboutButton"),
     footerAboutButton: document.querySelector("#footerAboutButton"),
+    languageButton: document.querySelector("#languageButton"),
     themeButton: document.querySelector("#themeButton"),
     verseTemplate: document.querySelector("#verseTemplate"),
   };
@@ -31,6 +32,7 @@
     route: null,
     chapterData: null,
     requestId: 0,
+    language: localStorage.getItem("biblia-comment-language") === "en" ? "en" : "pt",
   };
 
   const chapterCache = new Map();
@@ -43,6 +45,16 @@
     .replaceAll('"', "&quot;");
 
   const pluralize = (count, singular, plural) => `${count} ${count === 1 ? singular : plural}`;
+
+  const localized = (value, fallback = "") => {
+    if (typeof value === "string") return value || fallback;
+    if (!value || typeof value !== "object") return fallback;
+    return value[state.language] || value.en || value.pt || fallback;
+  };
+
+  const displayBookName = (book) => (
+    state.language === "en" ? book.englishName || book.name : book.name
+  );
 
   const bookById = (bookId) => state.catalog?.books.find((book) => book.id === bookId);
 
@@ -106,7 +118,7 @@
     elements.book.replaceChildren(...state.catalog.books.map((book) => {
       const option = document.createElement("option");
       option.value = book.id;
-      option.textContent = book.name;
+      option.textContent = displayBookName(book);
       return option;
     }));
   }
@@ -138,7 +150,7 @@
 
   function showLoading(route) {
     const book = bookById(route.bookId);
-    elements.eyebrow.textContent = `${book.name} · Bíblia Livre`;
+    elements.eyebrow.textContent = `${displayBookName(book)} · Bíblia Livre`;
     elements.title.innerHTML = '<span class="loading-line title-line"></span>';
     elements.summary.innerHTML = '<span class="loading-line"></span><span class="loading-line short"></span>';
     elements.status.textContent = "Carregando…";
@@ -224,13 +236,19 @@
     }
 
     const commentedCount = [...commentsByVerse.keys()].length;
-    elements.eyebrow.textContent = `${data.book.name} · Bíblia Livre`;
-    elements.title.textContent = `${data.book.name} ${data.chapter}`;
-    elements.summary.textContent = data.summary || "Comentário versículo por versículo.";
+    const bookName = displayBookName(data.book);
+    elements.eyebrow.textContent = `${bookName} · Bíblia Livre`;
+    elements.title.textContent = `${bookName} ${data.chapter}`;
+    elements.summary.textContent = localized(
+      data.summary,
+      state.language === "pt" ? "Comentário versículo por versículo." : "Verse-by-verse commentary.",
+    );
     elements.status.textContent = `${commentedCount} de ${data.verses.length} comentados`;
     elements.notice.hidden = false;
-    elements.notice.textContent = "Versículos em português · Comentário original em inglês";
-    document.title = `${data.book.name} ${data.chapter}${route.verse ? `:${route.verse}` : ""} · Bíblia Comentada`;
+    elements.notice.textContent = state.language === "pt"
+      ? "Versículos e comentários em português"
+      : "Versículos em português · Comentário original em inglês";
+    document.title = `${bookName} ${data.chapter}${route.verse ? `:${route.verse}` : ""} · Bíblia Comentada`;
 
     const fragment = document.createDocumentFragment();
     for (const verse of data.verses) {
@@ -246,13 +264,17 @@
       node.dataset.verse = verse.number;
       number.textContent = verse.number;
       number.href = routeHash({ ...route, verse: verse.number });
-      number.setAttribute("aria-label", `${data.book.name} ${data.chapter}:${verse.number}`);
+      number.setAttribute("aria-label", `${bookName} ${data.chapter}:${verse.number}`);
       text.textContent = verse.text;
 
       if (comments.length || images.length) {
         details.querySelector(".commentary-meta").textContent = commentaryMeta(comments, images);
         renderCommentary(commentaryContent, comments, images);
         details.addEventListener("toggle", () => {
+          if (details.dataset.languageRefresh) {
+            delete details.dataset.languageRefresh;
+            return;
+          }
           if (details.open && state.route?.verse !== verse.number) {
             navigate({ ...state.route, verse: verse.number }, { replace: true });
           }
@@ -286,12 +308,8 @@
       section.className = "comment-entry";
       const body = document.createElement("div");
       body.className = "comment-body";
-      body.innerHTML = comment.html;
-      const source = document.createElement("p");
-      source.className = "comment-source";
-      const pages = comment.sourcePages;
-      source.textContent = `Comentário original · PDF p. ${pages[0]}${pages[1] !== pages[0] ? `–${pages[1]}` : ""}`;
-      section.append(body, source);
+      body.innerHTML = localized(comment.html);
+      section.append(body);
       fragment.append(section);
     }
     container.replaceChildren(fragment);
@@ -302,11 +320,11 @@
     figure.className = className;
     const img = document.createElement("img");
     img.src = image.src;
-    img.alt = image.alt;
+    img.alt = localized(image.alt);
     img.loading = "lazy";
     img.decoding = "async";
     const caption = document.createElement("figcaption");
-    caption.textContent = `${image.caption} · PDF p. ${image.sourcePage}`;
+    caption.textContent = localized(image.caption);
     figure.append(img, caption);
     return figure;
   }
@@ -323,10 +341,10 @@
       const details = document.createElement("details");
       details.className = "extra-section";
       const summary = document.createElement("summary");
-      summary.textContent = extra.title;
+      summary.textContent = localized(extra.title);
       const content = document.createElement("div");
       content.className = "extra-content prose";
-      content.innerHTML = extra.html;
+      content.innerHTML = localized(extra.html);
       details.append(summary, content);
       fragment.append(details);
     }
@@ -356,7 +374,7 @@
   function flatChapters() {
     return state.catalog.books.flatMap((book) => book.chapters.map((chapter) => ({
       bookId: book.id,
-      bookName: book.name,
+      bookName: displayBookName(book),
       chapter: chapter.number,
     })));
   }
@@ -395,7 +413,9 @@
 
   async function openIntroduction() {
     const book = bookById(state.route.bookId);
-    elements.introductionTitle.textContent = `Introdução a ${book.name}`;
+    elements.introductionTitle.textContent = state.language === "pt"
+      ? `Introdução a ${displayBookName(book)}`
+      : `Introduction to ${displayBookName(book)}`;
     elements.introductionContent.innerHTML = '<p><span class="loading-line"></span></p>';
     elements.introductionDialog.showModal();
     try {
@@ -408,17 +428,58 @@
 
   function renderIntroduction(introduction) {
     const wrapper = document.createElement("div");
-    wrapper.innerHTML = introduction.html;
+    wrapper.innerHTML = localized(introduction.html);
     const images = introduction.images || [];
-    if (images[0]) wrapper.prepend(createFigure(images[0], "intro-figure"));
-    if (images[1]) {
-      const paragraphs = wrapper.querySelectorAll("p");
-      const anchor = paragraphs[Math.min(4, Math.max(paragraphs.length - 1, 0))];
-      const figure = createFigure(images[1], "intro-figure");
-      if (anchor) anchor.after(figure);
-      else wrapper.append(figure);
+    if (images[0]) wrapper.prepend(createFigure(images[0], "intro-figure featured"));
+    if (images.length > 1) {
+      const gallery = document.createElement("div");
+      gallery.className = "intro-gallery";
+      for (const image of images.slice(1)) {
+        gallery.append(createFigure(image, "intro-figure"));
+      }
+      wrapper.append(gallery);
     }
     elements.introductionContent.replaceChildren(...wrapper.childNodes);
+  }
+
+  function setLanguage(language, { render = true } = {}) {
+    state.language = language === "en" ? "en" : "pt";
+    localStorage.setItem("biblia-comment-language", state.language);
+    document.documentElement.dataset.commentLanguage = state.language;
+    elements.languageButton.setAttribute(
+      "aria-label",
+      state.language === "pt" ? "Mudar comentário para inglês" : "Mudar comentário para português",
+    );
+    for (const item of elements.languageButton.querySelectorAll("[data-language]")) {
+      item.classList.toggle("is-active", item.dataset.language === state.language);
+    }
+    if (!render || !state.catalog) return;
+
+    const selectedBook = elements.book.value;
+    populateBookOptions();
+    elements.book.value = selectedBook;
+    if (state.chapterData && state.route) {
+      const opened = new Set(
+        [...elements.verses.querySelectorAll(".verse")]
+          .filter((verse) => verse.querySelector(".commentary")?.open)
+          .map((verse) => Number(verse.dataset.verse)),
+      );
+      renderChapter(state.chapterData, state.route);
+      for (const verse of elements.verses.querySelectorAll(".verse")) {
+        const details = verse.querySelector(".commentary");
+        if (details && opened.has(Number(verse.dataset.verse))) {
+          details.dataset.languageRefresh = "true";
+          details.open = true;
+        }
+      }
+    }
+    if (elements.introductionDialog.open) {
+      getIntroduction(state.route.bookId).then(renderIntroduction).catch(() => {});
+      const book = bookById(state.route.bookId);
+      elements.introductionTitle.textContent = state.language === "pt"
+        ? `Introdução a ${displayBookName(book)}`
+        : `Introduction to ${displayBookName(book)}`;
+    }
   }
 
   function setTheme(theme) {
@@ -448,6 +509,9 @@
       const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
       setTheme(next);
     });
+    elements.languageButton.addEventListener("click", () => {
+      setLanguage(state.language === "pt" ? "en" : "pt");
+    });
 
     document.querySelectorAll("dialog").forEach((dialog) => {
       dialog.querySelector(".dialog-close").addEventListener("click", () => dialog.close());
@@ -463,6 +527,7 @@
   async function init() {
     wireEvents();
     setTheme(document.documentElement.dataset.theme || "light");
+    setLanguage(state.language, { render: false });
     try {
       state.catalog = await fetchJson("data/catalog.json");
       populateBookOptions();
@@ -473,7 +538,11 @@
       showError(error);
     }
 
-    if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+    if (
+      "serviceWorker" in navigator
+      && location.protocol.startsWith("http")
+      && location.hostname !== "appassets.androidplatform.net"
+    ) {
       navigator.serviceWorker.register("sw.js").catch(() => {});
     }
   }
