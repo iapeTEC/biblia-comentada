@@ -4,14 +4,21 @@ import android.app.Activity;
 import android.content.pm.ApplicationInfo;
 import android.content.Intent;
 import android.graphics.Color;
+import android.graphics.Insets;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.ViewGroup;
+import android.view.WindowInsets;
+import android.view.WindowInsetsController;
+import android.view.Window;
+import android.view.View;
+import android.webkit.JavascriptInterface;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
+import android.widget.FrameLayout;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -23,18 +30,24 @@ public final class MainActivity extends Activity {
             "https://appassets.androidplatform.net/assets/www/index.html#genesis/1";
 
     private WebView webView;
+    private FrameLayout root;
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
         webView = new WebView(this);
-        webView.setLayoutParams(new ViewGroup.LayoutParams(
+        webView.setLayoutParams(new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT
         ));
         webView.setBackgroundColor(Color.rgb(247, 247, 244));
-        setContentView(webView);
+        root = new FrameLayout(this);
+        root.setBackgroundColor(Color.rgb(247, 247, 244));
+        root.addView(webView);
+        setContentView(root);
+        applySafeAreaInsets(root);
+        applySystemBarsTheme(false);
 
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
@@ -50,6 +63,7 @@ public final class MainActivity extends Activity {
         WebView.setWebContentsDebuggingEnabled(
                 (getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0
         );
+        webView.addJavascriptInterface(new AndroidBridge(), "BibliaAndroid");
         WebViewAssetLoader assetLoader = new WebViewAssetLoader.Builder()
                 .addPathHandler(
                         "/assets/",
@@ -60,6 +74,63 @@ public final class MainActivity extends Activity {
 
         if (savedInstanceState == null || webView.restoreState(savedInstanceState) == null) {
             webView.loadUrl(START_URL);
+        }
+    }
+
+    private void applySafeAreaInsets(FrameLayout root) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) {
+            return;
+        }
+        root.setOnApplyWindowInsetsListener((view, windowInsets) -> {
+            Insets safeArea = windowInsets.getInsets(
+                    WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout()
+            );
+            FrameLayout.LayoutParams params =
+                    (FrameLayout.LayoutParams) webView.getLayoutParams();
+            params.setMargins(safeArea.left, safeArea.top, safeArea.right, safeArea.bottom);
+            webView.setLayoutParams(params);
+            return windowInsets;
+        });
+        root.requestApplyInsets();
+    }
+
+    @SuppressWarnings("deprecation")
+    private void applySystemBarsTheme(boolean dark) {
+        int color = dark ? Color.rgb(17, 17, 16) : Color.rgb(247, 247, 244);
+        root.setBackgroundColor(color);
+        webView.setBackgroundColor(color);
+
+        Window window = getWindow();
+        window.getDecorView().setBackgroundColor(color);
+        window.setStatusBarColor(color);
+        window.setNavigationBarColor(color);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            window.setStatusBarContrastEnforced(false);
+            window.setNavigationBarContrastEnforced(false);
+        }
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            WindowInsetsController controller = window.getInsetsController();
+            if (controller != null) {
+                int lightBars = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+                        | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+                controller.setSystemBarsAppearance(dark ? 0 : lightBars, lightBars);
+            }
+        } else {
+            int visibility = window.getDecorView().getSystemUiVisibility();
+            int lightBars = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                lightBars |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+            }
+            visibility = dark ? visibility & ~lightBars : visibility | lightBars;
+            window.getDecorView().setSystemUiVisibility(visibility);
+        }
+    }
+
+    private final class AndroidBridge {
+        @JavascriptInterface
+        public void setDarkMode(boolean dark) {
+            runOnUiThread(() -> applySystemBarsTheme(dark));
         }
     }
 

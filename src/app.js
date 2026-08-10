@@ -52,6 +52,19 @@
     return value[state.language] || value.en || value.pt || fallback;
   };
 
+  const verseText = (value) => {
+    if (typeof value === "string") return state.language === "pt" ? value : "";
+    if (!value || typeof value !== "object") return "";
+    return typeof value[state.language] === "string" ? value[state.language] : "";
+  };
+
+  const visibleVerses = (verses) => verses.filter((verse) => verseText(verse.text).trim());
+
+  const bibleVersionName = () => localized(
+    state.catalog?.bible?.name,
+    state.language === "en" ? "King James Version (KJV)" : "Bíblia Livre",
+  );
+
   const displayBookName = (book) => (
     state.language === "en" ? book.englishName || book.name : book.name
   );
@@ -136,7 +149,7 @@
   function populateVerseOptions(verses, selectedVerse) {
     const all = document.createElement("option");
     all.value = "";
-    all.textContent = "Todos";
+    all.textContent = state.language === "en" ? "All" : "Todos";
     all.selected = !selectedVerse;
     const options = verses.map((verse) => {
       const option = document.createElement("option");
@@ -150,7 +163,7 @@
 
   function showLoading(route) {
     const book = bookById(route.bookId);
-    elements.eyebrow.textContent = `${displayBookName(book)} · Bíblia Livre`;
+    elements.eyebrow.textContent = `${displayBookName(book)} · ${bibleVersionName()}`;
     elements.title.innerHTML = '<span class="loading-line title-line"></span>';
     elements.summary.innerHTML = '<span class="loading-line"></span><span class="loading-line short"></span>';
     elements.status.textContent = "Carregando…";
@@ -219,6 +232,13 @@
   }
 
   function renderChapter(data, route) {
+    const verses = visibleVerses(data.verses);
+    if (route.verse && !verses.some((verse) => verse.number === route.verse)) {
+      route = { ...route, verse: null };
+      state.route = route;
+      history.replaceState(null, "", routeHash(route));
+    }
+
     const commentsByVerse = new Map();
     for (const comment of data.comments) {
       for (const verse of comment.verses) {
@@ -235,23 +255,26 @@
       }
     }
 
-    const commentedCount = [...commentsByVerse.keys()].length;
+    const visibleNumbers = new Set(verses.map((verse) => verse.number));
+    const commentedCount = [...commentsByVerse.keys()].filter((verse) => visibleNumbers.has(verse)).length;
     const bookName = displayBookName(data.book);
-    elements.eyebrow.textContent = `${bookName} · Bíblia Livre`;
+    elements.eyebrow.textContent = `${bookName} · ${bibleVersionName()}`;
     elements.title.textContent = `${bookName} ${data.chapter}`;
     elements.summary.textContent = localized(
       data.summary,
       state.language === "pt" ? "Comentário versículo por versículo." : "Verse-by-verse commentary.",
     );
-    elements.status.textContent = `${commentedCount} de ${data.verses.length} comentados`;
+    elements.status.textContent = state.language === "en"
+      ? `${commentedCount} of ${verses.length} commented`
+      : `${commentedCount} de ${verses.length} comentados`;
     elements.notice.hidden = false;
     elements.notice.textContent = state.language === "pt"
-      ? "Versículos e comentários em português"
-      : "Versículos em português · Comentário original em inglês";
+      ? "Versículos em português · Comentários traduzidos para português"
+      : "King James Version (KJV) · Original English commentary";
     document.title = `${bookName} ${data.chapter}${route.verse ? `:${route.verse}` : ""} · Bíblia Comentada`;
 
     const fragment = document.createDocumentFragment();
-    for (const verse of data.verses) {
+    for (const verse of verses) {
       const node = elements.verseTemplate.content.firstElementChild.cloneNode(true);
       const number = node.querySelector(".verse-number");
       const text = node.querySelector(".verse-text");
@@ -265,7 +288,7 @@
       number.textContent = verse.number;
       number.href = routeHash({ ...route, verse: verse.number });
       number.setAttribute("aria-label", `${bookName} ${data.chapter}:${verse.number}`);
-      text.textContent = verse.text;
+      text.textContent = verseText(verse.text);
 
       if (comments.length || images.length) {
         details.querySelector(".commentary-meta").textContent = commentaryMeta(comments, images);
@@ -286,7 +309,7 @@
       fragment.append(node);
     }
     elements.verses.replaceChildren(fragment);
-    populateVerseOptions(data.verses, route.verse);
+    populateVerseOptions(verses, route.verse);
     renderExtras(data.extras || []);
     renderChapterNavigation(route);
     selectVerse(route.verse, true);
@@ -294,8 +317,16 @@
 
   function commentaryMeta(comments, images) {
     const parts = [];
-    if (comments.length) parts.push(pluralize(comments.length, "entrada", "entradas"));
-    if (images.length) parts.push(pluralize(images.length, "imagem", "imagens"));
+    if (comments.length) {
+      parts.push(state.language === "en"
+        ? pluralize(comments.length, "entry", "entries")
+        : pluralize(comments.length, "entrada", "entradas"));
+    }
+    if (images.length) {
+      parts.push(state.language === "en"
+        ? pluralize(images.length, "image", "images")
+        : pluralize(images.length, "imagem", "imagens"));
+    }
     return parts.join(" · ");
   }
 
@@ -446,9 +477,10 @@
     state.language = language === "en" ? "en" : "pt";
     localStorage.setItem("biblia-comment-language", state.language);
     document.documentElement.dataset.commentLanguage = state.language;
+    document.documentElement.lang = state.language === "en" ? "en" : "pt-BR";
     elements.languageButton.setAttribute(
       "aria-label",
-      state.language === "pt" ? "Mudar comentário para inglês" : "Mudar comentário para português",
+      state.language === "pt" ? "Mudar textos para inglês" : "Mudar textos para português",
     );
     for (const item of elements.languageButton.querySelectorAll("[data-language]")) {
       item.classList.toggle("is-active", item.dataset.language === state.language);
@@ -490,6 +522,11 @@
     document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => {
       meta.content = dark ? "#111110" : "#f7f7f4";
     });
+    try {
+      window.BibliaAndroid?.setDarkMode(dark);
+    } catch (error) {
+      console.warn("Não foi possível sincronizar as barras do sistema.", error);
+    }
   }
 
   function wireEvents() {

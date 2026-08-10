@@ -140,6 +140,16 @@ def validate(data_dir: Path, asset_root: Path) -> dict[str, int]:
                 f"{book['name']} {chapter['chapter']} resumo",
                 allow_empty=True,
             )
+            for verse in chapter["verses"]:
+                allow_empty = book["id"] == "apocalipse" and chapter["chapter"] == 12 and verse["number"] == 18
+                validate_bilingual(
+                    verse.get("text"),
+                    f"{book['name']} {chapter['chapter']}:{verse['number']} texto bíblico",
+                    allow_empty=allow_empty,
+                )
+                if allow_empty:
+                    assert not verse["text"]["en"], "Apocalipse 12:18 deve ficar ausente na numeração KJV"
+                    assert verse["text"]["pt"].strip(), "Apocalipse 12:18 em português está vazio"
             totals["verses"] += len(chapter["verses"])
 
             covered: set[int] = set()

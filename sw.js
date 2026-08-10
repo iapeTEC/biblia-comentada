@@ -1,4 +1,4 @@
-const CACHE_NAME = "biblia-comentada-v2";
+const CACHE_NAME = "biblia-comentada-v3";
 const APP_SHELL = [
   "./",
   "./index.html",
